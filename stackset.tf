@@ -40,6 +40,7 @@ resource "aws_cloudformation_stack_set" "this" {
     McpDiscoveryReadonly      = local.mcp_discovery ? "true" : "false"
     AgentActivityReadonly     = local.agent_activity ? "true" : "false"
     AllowedRegions            = join(",", coalesce(var.allowed_regions, []))
+    AgentSkillsS3ARNs         = join(",", var.agent_skills_s3_arns)
     # deprecated in the template; the toggles above already fold them in
     BedrockAgentsReadonly          = ""
     BedrockAgentCoreAgentsReadonly = ""

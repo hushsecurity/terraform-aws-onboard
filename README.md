@@ -130,6 +130,7 @@ from the module directly, so leave it out of `account_ids`.
 | s3_tf_state_bucket_arns | S3 bucket ARNs for Terraform state. | `list(string)` | `null` | no |
 | s3_tf_state_bucket_tags | S3 bucket tags for Terraform state. <br>Requires [Bucket ABAC](https://docs.aws.amazon.com/AmazonS3/latest/userguide/security_iam_service-with-iam.html#security_iam_service-with-iam-tags) to be enabled. | `map(string)` | `{}` | no |
 | s3_tf_state_object_arns | Specific S3 object ARNs for Terraform state files. | `list(string)` | `null` | no |
+| agent_skills_s3_arns | S3 bucket or folder ARNs ending with a slash that hold agent skills (AgentCore harness S3 skills and runtime code). Grants read access to the objects under them. | `list(string)` | `[]` | no |
 | security_audit | Attach AWS SecurityAudit managed policy. | `bool` | `true` | no |
 | send_events | Whether to send AWS resource change events via EventBridge. | `bool` | `true` | no |
 | agent_discovery_readonly | Enable Bedrock Agents and AgentCore agent discovery. | `bool` | `true` | no |
@@ -203,6 +204,11 @@ stackset mode as a StackSet update to every account). Agent activity reads the
 AgentCore span and gateway log groups, which hold agent prompts, tool
 arguments and tool results. To keep any of them off, set it to `false`; with
 agent discovery off, agent activity stays off unless you set it.
+
+From 2.3.0, `agent_skills_s3_arns` grants reads on the S3 locations holding
+agent skills. In stackset mode, the first apply on 2.3.x updates the StackSet
+in every account, even when the variable is left empty: the StackSet gains the
+new parameter and the role its new `Version` tag.
 
 ## Role naming
 

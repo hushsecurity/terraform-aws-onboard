@@ -101,6 +101,20 @@ variable "s3_tf_state_object_arns" {
   default     = null
 }
 
+variable "agent_skills_s3_arns" {
+  description = "S3 locations holding agent skills (AgentCore harness S3 skills and runtime code), as bucket or folder ARNs ending with a slash, e.g. arn:aws:s3:::my-bucket/ or arn:aws:s3:::my-bucket/skills/. Grants read access to the objects under them."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for a in var.agent_skills_s3_arns :
+      can(regex("^arn:aws:s3:::[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/([^*?,]*/)?$", a))
+    ])
+    error_message = "Each agent_skills_s3_arns entry must be a bucket or folder ARN ending with a slash, without wildcards."
+  }
+}
+
 variable "security_audit" {
   description = "Attach the AWS SecurityAudit managed policy for IAM enumeration."
   type        = bool

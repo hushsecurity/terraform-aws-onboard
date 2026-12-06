@@ -387,6 +387,31 @@ data "aws_iam_policy_document" "this" {
   }
 
   dynamic "statement" {
+    for_each = length(var.agent_skills_s3_arns) > 0 ? [1] : []
+    content {
+      sid    = "AgentSkillsS3ListObjects"
+      effect = "Allow"
+      actions = [
+        "s3:ListBucket"
+      ]
+      resources = ["*"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = length(var.agent_skills_s3_arns) > 0 ? [1] : []
+    content {
+      sid    = "AgentSkillsS3GetObject"
+      effect = "Allow"
+      actions = [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ]
+      resources = [for a in var.agent_skills_s3_arns : "${a}*"]
+    }
+  }
+
+  dynamic "statement" {
     for_each = var.s3_tf_state_readonly && length(var.s3_tf_state_bucket_tags) > 0 ? [1] : []
     content {
       sid    = "Tags"
