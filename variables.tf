@@ -116,7 +116,7 @@ variable "agent_skills_s3_arns" {
 }
 
 variable "security_audit" {
-  description = "Attach the AWS SecurityAudit managed policy for IAM enumeration."
+  description = "Attach the AWS managed SecurityAudit policy. No feature requires it, since each one grants its own reads. It gives Hush broad read-only access, so reads that later versions of this module add keep working until it is upgraded."
   type        = bool
   default     = true
 }
@@ -150,7 +150,7 @@ variable "bedrock_agentcore_readonly" {
 }
 
 variable "agent_discovery_readonly" {
-  description = "Enable agent discovery read-only access. Covers both AWS agent platforms - classic Bedrock Agents and Bedrock AgentCore harnesses and runtimes - since which platform an agent runs on is not a separate decision. Full agent metadata (created_by, runtime identity, attached policies) also relies on the SecurityAudit policy for CloudTrail and IAM reads; keep security_audit enabled."
+  description = "Enable agent discovery read-only access. Covers both AWS agent platforms - classic Bedrock Agents and Bedrock AgentCore harnesses and runtimes - since which platform an agent runs on is not a separate decision."
   type        = bool
   default     = null
 }
@@ -162,7 +162,7 @@ variable "mcp_discovery_readonly" {
 }
 
 variable "agent_activity_readonly" {
-  description = "Enable agent-activity read-only access for the activity feed. Grants scoped CloudWatch Logs reads on the AgentCore span and gateway log groups, which carry agent prompts, tool arguments and tool results. Agent invocations themselves are read from CloudTrail through the SecurityAudit policy, so keep security_audit enabled. Null follows agent discovery."
+  description = "Enable agent-activity read-only access for the activity feed. Grants scoped CloudWatch Logs reads on the AgentCore span and gateway log groups, which carry agent prompts, tool arguments and tool results. Also grants the CloudTrail and AgentCore reads that tie activity to its agents and gateways. Null follows agent discovery."
   type        = bool
   default     = null
 }

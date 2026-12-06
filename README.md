@@ -120,24 +120,49 @@ from the module directly, so leave it out of `account_ids`.
 | type | Deployment type: `single` or `stackset`. | `string` | `"single"` | no |
 | hush_org_id | Unique identifier for your organization, shown as the External ID in the Hush Security onboarding flow. | `string` | n/a | yes |
 | role_prefix | Prefix of the IAM role's and StackSet's names. See [Role naming](#role-naming). | `string` | `"hush-security-"` | no |
-| codeartifact_readonly | Enable CodeArtifact read-only access. | `bool` | `true` | no |
-| ecr_readonly | Enable ECR read-only access. | `bool` | `true` | no |
+| send_events | Whether to send AWS resource change events via EventBridge. | `bool` | `true` | no |
+| allowed_regions | Restrict access to specific AWS regions. Null allows all. | `list(string)` | `null` | no |
+| tags | Additional tags. | `map(string)` | `{}` | no |
+
+### Features
+
+Each feature grants only the access it needs. The IAM reads Hush uses, for
+identities and for agents' roles, are always granted.
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
 | secrets_manager_readonly | Enable Secrets Manager read-only access. | `bool` | `true` | no |
 | ssm_parameter_store_readonly | Enable SSM Parameter Store read-only access. | `bool` | `true` | no |
 | kms_readonly | Enable KMS read-only access. | `bool` | `true` | no |
 | kms_decrypt | Allow `kms:Decrypt` on the account's keys, for secrets under customer-managed keys. | `bool` | `true` | no |
+| codeartifact_readonly | Enable CodeArtifact read-only access. | `bool` | `true` | no |
+| ecr_readonly | Enable ECR read-only access. | `bool` | `true` | no |
 | s3_tf_state_readonly | Enable S3 read-only access for Terraform state files. | `bool` | `true` | no |
+| agent_discovery_readonly | Enable Bedrock Agents and AgentCore agent discovery. | `bool` | `true` | no |
+| mcp_discovery_readonly | Enable discovery of the AgentCore gateways exposed as MCP servers. | `bool` | `true` | no |
+| agent_activity_readonly | Enable the agent activity feed (CloudWatch Logs reads on the AgentCore span and gateway log groups, plus the CloudTrail and AgentCore reads that tie activity to its agents and gateways). Null follows `agent_discovery_readonly`. | `bool` | `null` | no |
+
+### Feature Scope
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
 | s3_tf_state_bucket_arns | S3 bucket ARNs for Terraform state. | `list(string)` | `null` | no |
 | s3_tf_state_bucket_tags | S3 bucket tags for Terraform state. <br>Requires [Bucket ABAC](https://docs.aws.amazon.com/AmazonS3/latest/userguide/security_iam_service-with-iam.html#security_iam_service-with-iam-tags) to be enabled. | `map(string)` | `{}` | no |
 | s3_tf_state_object_arns | Specific S3 object ARNs for Terraform state files. | `list(string)` | `null` | no |
 | agent_skills_s3_arns | S3 bucket or folder ARNs ending with a slash that hold agent skills (AgentCore harness S3 skills and runtime code). Grants read access to the objects under them. | `list(string)` | `[]` | no |
-| security_audit | Attach AWS SecurityAudit managed policy. | `bool` | `true` | no |
-| send_events | Whether to send AWS resource change events via EventBridge. | `bool` | `true` | no |
-| agent_discovery_readonly | Enable Bedrock Agents and AgentCore agent discovery. | `bool` | `true` | no |
-| mcp_discovery_readonly | Enable discovery of the AgentCore gateways exposed as MCP servers. | `bool` | `true` | no |
-| agent_activity_readonly | Enable the agent activity feed (CloudWatch Logs reads on the AgentCore span and gateway log groups). Null follows `agent_discovery_readonly`. | `bool` | `null` | no |
-| allowed_regions | Restrict access to specific AWS regions. Null allows all. | `list(string)` | `null` | no |
-| tags | Additional tags. | `map(string)` | `{}` | no |
+
+### Additional Access (optional)
+
+| Name | Description | Type | Default | Required |
+|------|-------------|------|---------|:--------:|
+| security_audit | Attach the AWS managed SecurityAudit policy. | `bool` | `true` | no |
+
+No feature requires SecurityAudit: each one grants its own reads. It gives Hush
+Security broad read-only access to your account's configuration, which keeps the
+integration working across releases. When a new release reads something more,
+a role with SecurityAudit already allows it, so nothing breaks before you
+upgrade the module. Set it to `false` to grant only what the enabled features
+need.
 
 ### StackSet Mode Variables
 
@@ -210,6 +235,11 @@ agent skills. In stackset mode, the first apply on 2.3.x updates the StackSet
 in every account, even when the variable is left empty: the StackSet gains the
 new parameter and the role its new `Version` tag.
 
+From 2.4.0, the role is always granted the IAM reads Hush uses and the
+listing of StackSet instances, and no longer depends on SecurityAudit for them.
+Your next apply adds both read-only statements to the role, whatever
+`security_audit` is set to.
+
 ## Role naming
 
 The role in every account is named `<role_prefix><unique_suffix>`, e.g.
@@ -228,8 +258,6 @@ Beyond its name, Hush Security relies on the role as the module creates it:
   events
 - the inline policy's statement `Sid`s, which tell Hush Security which features
   the role grants
-- the SecurityAudit managed policy, which also lets Hush Security read the
-  inline policy
 - the `Version` and `CreatedBy` tags
 
 Changing any of these can turn features off or put the integration in error.

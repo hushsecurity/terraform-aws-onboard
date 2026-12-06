@@ -62,6 +62,52 @@ data "aws_iam_policy_document" "this" {
     resources = ["*"]
   }
 
+  # the account's name, which IAM reports its identities under
+  statement {
+    sid    = "AccountInformation"
+    effect = "Allow"
+    actions = [
+      "account:GetAccountInformation"
+    ]
+    resources = ["*"]
+  }
+
+  # Hush lists a StackSet's accounts with the owning account's role
+  statement {
+    sid    = "StackSetInstances"
+    effect = "Allow"
+    actions = [
+      "cloudformation:ListStackInstances"
+    ]
+    resources = [
+      "arn:aws:cloudformation:*:${data.aws_caller_identity.current.account_id}:stackset/*"
+    ]
+  }
+
+  # the IAM reads every feature uses: IAM's identities and agent discovery's
+  # role audit. IAM is global and always requested in us-east-1, so a region
+  # condition would deny it
+  statement {
+    sid    = "IAM"
+    effect = "Allow"
+    actions = [
+      "iam:GetAccountAuthorizationDetails",
+      "iam:ListUsers",
+      "iam:ListAccessKeys",
+      "iam:GetAccessKeyLastUsed",
+      "iam:GenerateServiceLastAccessedDetails",
+      "iam:GetServiceLastAccessedDetails",
+      "iam:GetRole",
+      "iam:ListRolePolicies",
+      "iam:GetRolePolicy",
+      "iam:ListAttachedRolePolicies",
+      "iam:GetPolicy",
+      "iam:GetPolicyVersion",
+      "iam:ListAccountAliases"
+    ]
+    resources = ["*"]
+  }
+
   dynamic "statement" {
     for_each = var.kms_decrypt ? [1] : []
     content {
@@ -322,6 +368,36 @@ data "aws_iam_policy_document" "this" {
         "arn:aws:logs:*:${data.aws_caller_identity.current.account_id}:log-group:aws/spans",
         "arn:aws:logs:*:${data.aws_caller_identity.current.account_id}:log-group:aws/spans:*"
       ]
+      dynamic "condition" {
+        for_each = var.allowed_regions != null ? [1] : []
+        content {
+          test     = "StringEquals"
+          variable = "aws:RequestedRegion"
+          values   = var.allowed_regions
+        }
+      }
+    }
+  }
+
+  # the invocations in CloudTrail, and the harnesses, runtimes and gateways that
+  # activity is tied to. Agent and MCP discovery grant these too, but activity
+  # must not depend on either toggle
+  dynamic "statement" {
+    for_each = local.agent_activity ? [1] : []
+    content {
+      sid    = "AgentActivityContext"
+      effect = "Allow"
+      actions = [
+        "cloudtrail:LookupEvents",
+        "bedrock-agentcore:ListHarnesses",
+        "bedrock-agentcore:GetHarness",
+        "bedrock-agentcore:ListAgentRuntimes",
+        "bedrock-agentcore:GetAgentRuntime",
+        "bedrock-agentcore:ListGateways",
+        "bedrock-agentcore:GetGateway",
+        "bedrock-agentcore:ListGatewayTargets"
+      ]
+      resources = ["*"]
       dynamic "condition" {
         for_each = var.allowed_regions != null ? [1] : []
         content {
