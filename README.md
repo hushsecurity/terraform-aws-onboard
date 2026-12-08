@@ -90,7 +90,9 @@ module "hush_security" {
 }
 ```
 
-**Note:** StackSet mode requires delegated administrator access for CloudFormation StackSets, or management account access.
+**Note:** A service-managed StackSet (the default) runs from the management account (`call_as = "SELF"`) or a delegated administrator for CloudFormation StackSets.
+The account you run it from gets its role from the module directly, so leave it out of `account_ids`.
+When a delegated administrator sits inside a target OU, set `exclude_caller_from_ous = true`.
 
 **Deploy without AWS Organizations (self-managed):**
 ```hcl
@@ -108,8 +110,7 @@ module "hush_security" {
 
 A self-managed StackSet needs the
 [StackSet administration and execution roles](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-prereqs-self-managed.html)
-and deploys to `account_ids` only. The account you run it from gets its role
-from the module directly, so leave it out of `account_ids`.
+and deploys to `account_ids` only.
 
 ## Inputs
 
@@ -174,6 +175,7 @@ need.
 | stackset_region | Region to deploy the StackSet instances to. | `string` | `"us-east-1"` | no |
 | auto_deployment | Auto-deploy to new accounts added to target OUs. | `bool` | `true` | no |
 | call_as | Run as the management account (`SELF`) or a delegated administrator (`DELEGATED_ADMIN`). `SERVICE_MANAGED` only. | `string` | `"DELEGATED_ADMIN"` | no |
+| exclude_caller_from_ous | Skip the calling account in `organizational_unit_ids`, for a delegated administrator inside a target OU. OUs only, no `account_ids`. Changing it replaces the StackSet instance. | `bool` | `false` | no |
 | permission_model | `SERVICE_MANAGED` (through AWS Organizations) or `SELF_MANAGED` (through your own StackSet roles). | `string` | `"SERVICE_MANAGED"` | no |
 | administration_role_arn | `SELF_MANAGED` only: the StackSet administration role. Null uses `AWSCloudFormationStackSetAdministrationRole`. | `string` | `null` | no |
 | execution_role_name | `SELF_MANAGED` only: the StackSet execution role in each target account. Null uses `AWSCloudFormationStackSetExecutionRole`. | `string` | `null` | no |

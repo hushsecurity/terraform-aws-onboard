@@ -217,6 +217,12 @@ variable "call_as" {
   default     = "DELEGATED_ADMIN"
 }
 
+variable "exclude_caller_from_ous" {
+  description = "Skip the calling account when deploying to organizational_unit_ids, for a delegated administrator inside a target OU. Changing it replaces the StackSet instance."
+  type        = bool
+  default     = false
+}
+
 variable "permission_model" {
   description = "StackSet permission model: SERVICE_MANAGED deploys through AWS Organizations, SELF_MANAGED through administration and execution roles you created, for accounts outside an organization or without delegated StackSets admin."
   type        = string

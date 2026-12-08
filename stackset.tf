@@ -60,7 +60,7 @@ resource "aws_cloudformation_stack_set" "this" {
     # the module creates the calling account's role itself (single.tf), so a
     # stack there would collide with it on the role name
     precondition {
-      condition     = !local.self_managed || !contains(var.account_ids, data.aws_caller_identity.current.account_id)
+      condition     = !local.skip_caller || !contains(var.account_ids, data.aws_caller_identity.current.account_id)
       error_message = "account_ids must not include the calling account: the module creates its role directly."
     }
   }
@@ -75,10 +75,17 @@ resource "aws_cloudformation_stack_set_instance" "this" {
 
   deployment_targets {
     organizational_unit_ids = length(var.organizational_unit_ids) > 0 ? var.organizational_unit_ids : null
-    accounts                = length(var.account_ids) > 0 ? var.account_ids : null
+    accounts                = var.exclude_caller_from_ous ? [data.aws_caller_identity.current.account_id] : (length(var.account_ids) > 0 ? var.account_ids : null)
+    account_filter_type     = var.exclude_caller_from_ous ? "DIFFERENCE" : null
   }
 
   lifecycle {
+    # DIFFERENCE turns accounts into exclusions, so it takes OUs only
+    precondition {
+      condition     = !var.exclude_caller_from_ous || (length(var.organizational_unit_ids) > 0 && length(var.account_ids) == 0)
+      error_message = "exclude_caller_from_ous needs organizational_unit_ids and no account_ids."
+    }
+
     precondition {
       condition     = length(var.organizational_unit_ids) > 0 || length(var.account_ids) > 0
       error_message = "Either organizational_unit_ids or account_ids must be provided for stackset deployment."

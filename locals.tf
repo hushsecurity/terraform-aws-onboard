@@ -23,6 +23,9 @@ locals {
   agent_activity = coalesce(var.agent_activity_readonly, local.agent_discovery)
 
   self_managed = var.permission_model == "SELF_MANAGED"
+  # the calling account gets its role from single.tf, so the StackSet must skip
+  # it; AWS already skips the management account (call_as SELF)
+  skip_caller = local.self_managed || var.call_as == "DELEGATED_ADMIN"
 
   hush_account_arn = "arn:aws:iam::${var.hush_account_id}:root"
   role_name        = "${var.role_prefix}${random_id.suffix.hex}"
