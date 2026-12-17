@@ -103,7 +103,15 @@ data "aws_iam_policy_document" "this" {
       "iam:ListAttachedRolePolicies",
       "iam:GetPolicy",
       "iam:GetPolicyVersion",
-      "iam:ListAccountAliases"
+      "iam:ListAccountAliases",
+      "iam:ListServerCertificates",
+      "iam:GetServerCertificate",
+      "acm:ListCertificates",
+      "acm:GetCertificate",
+      "acm:DescribeCertificate",
+      "acm:ListTagsForCertificate",
+      "acm-pca:ListCertificateAuthorities",
+      "acm-pca:GetCertificateAuthorityCertificate"
     ]
     resources = ["*"]
   }

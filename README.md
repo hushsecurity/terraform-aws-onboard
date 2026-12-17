@@ -242,6 +242,11 @@ listing of StackSet instances, and no longer depends on SecurityAudit for them.
 Your next apply adds both read-only statements to the role, whatever
 `security_audit` is set to.
 
+From 2.5.0, the role is granted the reads of the public certificates held in
+IAM, ACM and ACM Private CA. Your next apply adds them to the role's `IAM`
+statement. SecurityAudit allows all of them but `acm:GetCertificate`, so ACM
+certificates are reported only once the role is on 2.5.0.
+
 ## Role naming
 
 The role in every account is named `<role_prefix><unique_suffix>`, e.g.
