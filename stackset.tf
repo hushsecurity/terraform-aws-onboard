@@ -26,6 +26,7 @@ resource "aws_cloudformation_stack_set" "this" {
     ExternalId                = var.hush_org_id
     CodeArtifactReadonly      = var.codeartifact_readonly ? "true" : "false"
     ECRReadonly               = var.ecr_readonly ? "true" : "false"
+    CertificatesReadonly      = var.certificates_readonly ? "true" : "false"
     SecretsManagerReadonly    = var.secrets_manager_readonly ? "true" : "false"
     SSMParameterStoreReadonly = var.ssm_parameter_store_readonly ? "true" : "false"
     KMSReadonly               = var.kms_readonly ? "true" : "false"

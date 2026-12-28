@@ -53,6 +53,12 @@ variable "ecr_readonly" {
   default     = true
 }
 
+variable "certificates_readonly" {
+  description = "Enable read-only access to the public certificates held in IAM, ACM and ACM Private CA."
+  type        = bool
+  default     = true
+}
+
 variable "secrets_manager_readonly" {
   description = "Enable Secrets Manager read-only access."
   type        = bool

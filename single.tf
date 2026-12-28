@@ -103,17 +103,50 @@ data "aws_iam_policy_document" "this" {
       "iam:ListAttachedRolePolicies",
       "iam:GetPolicy",
       "iam:GetPolicyVersion",
-      "iam:ListAccountAliases",
-      "iam:ListServerCertificates",
-      "iam:GetServerCertificate",
-      "acm:ListCertificates",
-      "acm:GetCertificate",
-      "acm:DescribeCertificate",
-      "acm:ListTagsForCertificate",
-      "acm-pca:ListCertificateAuthorities",
-      "acm-pca:GetCertificateAuthorityCertificate"
+      "iam:ListAccountAliases"
     ]
     resources = ["*"]
+  }
+
+  # the public certificates of ACM and ACM Private CA
+  dynamic "statement" {
+    for_each = var.certificates_readonly ? [1] : []
+    content {
+      sid    = "Certificates"
+      effect = "Allow"
+      actions = [
+        "acm:ListCertificates",
+        "acm:GetCertificate",
+        "acm:DescribeCertificate",
+        "acm:ListTagsForCertificate",
+        "acm-pca:ListCertificateAuthorities",
+        "acm-pca:GetCertificateAuthorityCertificate",
+        "acm-pca:ListTags"
+      ]
+      resources = ["*"]
+      dynamic "condition" {
+        for_each = var.allowed_regions != null ? [1] : []
+        content {
+          test     = "StringEquals"
+          variable = "aws:RequestedRegion"
+          values   = var.allowed_regions
+        }
+      }
+    }
+  }
+
+  # IAM's server certificates are global, so a region condition would deny them
+  dynamic "statement" {
+    for_each = var.certificates_readonly ? [1] : []
+    content {
+      sid    = "IAMServerCertificates"
+      effect = "Allow"
+      actions = [
+        "iam:ListServerCertificates",
+        "iam:GetServerCertificate"
+      ]
+      resources = ["*"]
+    }
   }
 
   dynamic "statement" {
