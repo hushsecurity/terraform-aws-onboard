@@ -138,6 +138,7 @@ identities and for agents' roles, are always granted.
 | kms_decrypt | Allow `kms:Decrypt` on the account's keys, for secrets under customer-managed keys. | `bool` | `true` | no |
 | codeartifact_readonly | Enable CodeArtifact read-only access. | `bool` | `true` | no |
 | ecr_readonly | Enable ECR read-only access. | `bool` | `true` | no |
+| certificates_readonly | Enable read-only access to the public certificates held in IAM, ACM and ACM Private CA. | `bool` | `true` | no |
 | s3_tf_state_readonly | Enable S3 read-only access for Terraform state files. | `bool` | `true` | no |
 | agent_discovery_readonly | Enable Bedrock Agents and AgentCore agent discovery. | `bool` | `true` | no |
 | mcp_discovery_readonly | Enable discovery of the AgentCore gateways exposed as MCP servers. | `bool` | `true` | no |
@@ -242,10 +243,11 @@ listing of StackSet instances, and no longer depends on SecurityAudit for them.
 Your next apply adds both read-only statements to the role, whatever
 `security_audit` is set to.
 
-From 2.5.0, the role is granted the reads of the public certificates held in
-IAM, ACM and ACM Private CA. Your next apply adds them to the role's `IAM`
-statement. SecurityAudit allows all of them but `acm:GetCertificate`, so ACM
-certificates are reported only once the role is on 2.5.0.
+From 2.6.0, the role is granted the reads of the public certificates held in
+IAM, ACM and ACM Private CA, behind `certificates_readonly`, on by default.
+Your next apply adds two statements to the role: `Certificates`, which follows
+`allowed_regions`, and `IAMServerCertificates`, which does not, since IAM is
+global.
 
 ## Role naming
 
